@@ -2,346 +2,814 @@
 <html lang="zh-HK">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pilotman Working 手號員登記冊 · 全面升級版</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>領行員控制記錄表 · Pilotman Control Log (增強版)</title>
     <style>
-        :root {
-            --primary-blue: #002b4f;
-            --secondary-blue: #1f4b77;
-            --accent-gold: #f5b01e;
-            --warning-orange: #b3620e;
-            --success-green: #2c6b2c;
-            --bg-gray: #eef2f7;
-        }
-
         * {
             box-sizing: border-box;
-            font-family: 'Segoe UI', 'Noto Sans TC', system-ui, sans-serif;
-            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', 'Noto Sans', 'Helvetica', '微軟正黑體', sans-serif;
         }
-
         body {
-            background: var(--bg-gray);
-            margin: 0;
-            padding: 10px;
+            background: #e0e7ef;
+            margin: 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
-
         .logsheet {
-            max-width: 1200px;
+            max-width: 1500px;
             width: 100%;
             background: white;
-            border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            padding: 20px;
-            border: 1px solid var(--secondary-blue);
+            border-radius: 28px;
+            box-shadow: 0 15px 30px rgba(0,20,50,0.2);
+            padding: 24px 20px;
+            border: 1px solid #0b3b5c;
         }
-
         .doc-title {
-            font-size: 1.5rem;
+            font-size: 1.8rem;
             font-weight: 700;
-            color: var(--primary-blue);
-            border-left: 10px solid var(--accent-gold);
-            padding-left: 15px;
-            margin-bottom: 20px;
-        }
-
-        /* 語音指示區 */
-        .speech-card {
-            background: #f8fbff;
-            border: 2px solid var(--secondary-blue);
-            border-radius: 15px;
-            padding: 15px;
-            margin-bottom: 20px;
-        }
-
-        .speech-card textarea {
-            width: 100%;
-            min-height: 100px;
-            border-radius: 10px;
-            border: 1px solid #ccc;
-            padding: 10px;
-            font-size: 1rem;
-            margin-bottom: 10px;
-        }
-
-        .speech-actions {
+            color: #002b4f;
+            border-left: 12px solid #f5b01e;
+            padding-left: 20px;
+            margin: 0 0 15px 0;
+            letter-spacing: 2px;
             display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
             align-items: center;
+            justify-content: space-between;
         }
-
-        /* 按鈕樣式優化 */
-        .btn, .record-btn, .play-btn, .time-chip, .btn-time {
-            border: none;
-            border-radius: 50px;
-            padding: 10px 18px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
+        .doc-title small {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #1f4b77;
+            margin-right: 10px;
         }
-
-        .record-btn { background: var(--warning-orange); color: white; }
-        .record-btn.recording { background: #d32f2f; animation: pulse 1s infinite; }
-        .play-btn { background: var(--success-green); color: white; }
-        .play-btn:disabled { background: #aaa; }
-        .time-chip, .btn-time { background: var(--secondary-blue); color: white; }
-
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } }
-
-        /* 資訊網格 */
         .info-panel {
+            background: #eef3fb;
+            border-radius: 30px;
+            border: 1px solid #afc7db;
+            padding: 20px 20px;
+            margin-bottom: 25px;
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 12px;
-            background: #f0f4f8;
-            padding: 15px;
-            border-radius: 15px;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px 15px;
         }
-
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
         .info-item label {
             font-size: 0.75rem;
             font-weight: 700;
-            color: var(--primary-blue);
+            color: #1f3f5c;
+            text-transform: uppercase;
             margin-bottom: 4px;
-            display: block;
         }
-
-        .info-item input, .info-item select {
-            width: 100%;
+        .info-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .info-row input, .info-row select {
+            flex: 1;
+            min-width: 100px;
+            border-radius: 40px;
+            border: 1px solid #7e9ebd;
+            padding: 8px 15px;
+            background: white;
             height: 40px;
-            border-radius: 8px;
-            border: 1px solid #bdc3c7;
-            padding: 0 8px;
         }
-
-        /* 響應式表格：手機版變卡片 */
-        .train-table-wrapper {
-            margin: 20px 0;
-            overflow-x: auto;
+        .info-row input[readonly] {
+            background-color: #f0f4f8;
         }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 1000px;
+        .time-chip {
+            background: #1f4b77;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
         }
-
-        th { background: var(--secondary-blue); color: white; padding: 12px 5px; font-size: 0.85rem; }
-        td { border: 1px solid #dee2e6; padding: 10px 5px; text-align: center; }
-
-        @media (max-width: 768px) {
-            table, thead, tbody, th, td, tr { display: block; }
-            thead { display: none; }
-            tr {
-                border: 2px solid var(--secondary-blue);
-                border-radius: 15px;
-                margin-bottom: 15px;
-                padding: 10px;
-                background: white;
-            }
-            td {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                border: none;
-                border-bottom: 1px solid #eee;
-                padding: 8px 0;
-            }
-            td::before {
-                content: attr(data-label);
-                font-weight: 700;
-                color: #555;
-                font-size: 0.85rem;
-            }
-            .time-input, .train-number-input, .pilot-code-input { width: 50% !important; }
-            .btn-time { width: 100px; }
+        .custom-headway {
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
-
-        .headway-badge.dynamic-timer {
-            background: #fff9c4 !important;
-            border: 1px solid var(--warning-orange);
-            color: var(--warning-orange);
-            font-weight: bold;
+        .custom-headway input {
+            width: 70px;
+            height: 38px;
+            padding: 0 5px;
         }
-
-        .condition-fail { border: 2px solid red !important; background: #ffebee !important; }
-        
+        /* train rule 提示 */
+        .rule-hint {
+            margin-left: 10px;
+            color: #b3620e;
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: #fff1d6;
+            border-radius: 30px;
+            padding: 5px 15px;
+            white-space: nowrap;
+        }
+        /* 領行員列表區域 */
+        .pilotman-section {
+            background: #f0f5fa;
+            border-radius: 30px;
+            border: 2px solid #1f4b77;
+            padding: 18px 20px;
+            margin-bottom: 25px;
+        }
+        .section-title {
+            font-weight: 700;
+            color: #1f4b77;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .add-btn {
+            background: #1f4b77;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid #0d3250;
+        }
+        .add-btn:hover {
+            background: #0b3b5c;
+        }
+        .pilotman-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .pilotman-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: white;
+            border-radius: 50px;
+            padding: 10px 15px;
+            border: 1px solid #9bb7d0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .pilotman-row input, .pilotman-row select {
+            border-radius: 40px;
+            border: 1px solid #7e9ebd;
+            padding: 8px 10px;
+            flex: 1 1 0;
+            min-width: 90px;
+            background: white;
+            height: 38px;
+        }
+        .pilotman-row .time-field {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex: 0 1 auto;
+        }
+        .pilotman-row .time-field input {
+            width: 105px;
+            flex: none;
+        }
+        .pilotman-row .time-field button {
+            background: #1f4b77;
+            border: none;
+            color: white;
+            border-radius: 40px;
+            padding: 6px 12px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: 600;
+        }
+        .remove-pilotman {
+            background: #b3620e;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 6px 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid #7e3f01;
+        }
+        .remove-pilotman:hover {
+            background: #9e530c;
+        }
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            gap: 12px;
+        }
+        .btn {
+            background: #1f4b77;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 25px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #0d3250;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-warning {
+            background: #b3620e;
+            border-color: #6f3d01;
+        }
+        .btn-print {
+            background: #2c6b2c;
+        }
+        .btn-outline {
+            background: white;
+            color: #1f4b77;
+            border: 2px solid #1f4b77;
+        }
+        .example-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0 5px;
+        }
+        .example-badge {
+            background: #ffe6b3;
+            border-radius: 30px;
+            padding: 6px 15px;
+            cursor: pointer;
+            border: 1px solid #b3620e;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            font-weight: 500;
+        }
         @media print {
-            .no-print, .btn, .time-chip, .record-btn, .speech-actions { display: none !important; }
+            body { background: white; margin: 0.3in; }
+            .btn, .time-chip, .add-btn, .remove-pilotman, .action-bar, .example-bar, .no-print {
+                display: none !important;
+            }
+            input, select, textarea {
+                border: none;
+                background: transparent;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .pilotman-row {
+                border: 1px solid #aaa;
+                background: #f9f9f9;
+            }
+            .info-panel {
+                border: 1px solid #000;
+                background: #f0f0f0;
+            }
         }
     </style>
 </head>
 <body>
-
 <div class="logsheet">
-    <div class="doc-title">🚉 Pilotman Working Handsignalman Register</div>
+    <div class="doc-title">
+        🚂 Pilotman Control Log Sheet · 領行員控制記錄表
+        <small>到站人員紀錄 (連代號及Train Rule)</small>
+    </div>
 
-    <div class="speech-card">
-        <textarea id="speechText" placeholder="輸入指示內容...">由於前面距離約 __米__ T發生故障，由 __站__ 至 __站__ 進行Pilotman working。授權ATPM直至無Target，轉RM時速 __Km/h__ 通過，可pass Signal TST23/25 at danger。準備stop short，收Target後 resume normal working。請Read Back。</textarea>
-        <div class="speech-actions">
-            <button class="record-btn" id="startRecordBtn">🎙️ 錄音</button>
-            <button class="record-btn" id="stopRecordBtn" style="background:#7f8c8d;" disabled>⏹️ 停止</button>
-            <button class="play-btn" id="playRecordBtn" disabled>🔊 播放</button>
-            <span id="recordDuration">00:00</span>
-            <div style="margin-left:auto; display:flex; gap:10px;">
-                <label><input type="checkbox" id="yellowLight"> 🟡 黃</label>
-                <label><input type="checkbox" id="greenLight"> 🟢 綠</label>
+    <div class="example-bar no-print">
+        <span class="example-badge" id="fillSampleBtn">📋 填入範例資料</span>
+        <span class="example-badge" id="clearSampleBtn">🧹 清空所有欄位</span>
+    </div>
+
+    <!-- ===== 基本資料區 ===== 內含線路選擇、車站下拉、起訖站下拉、train rule提示 -->
+    <div class="info-panel">
+        <!-- 日期 -->
+        <div class="info-item">
+            <label>📅 日期</label>
+            <input type="date" id="logDate" value="2026-03-14">
+        </div>
+
+        <!-- 車站 (本站) 搭配線路選擇 -->
+        <div class="info-item">
+            <label>🚉 車站 (本站)</label>
+            <div class="info-row">
+                <select id="lineSelect" style="width:110px;">
+                    <option value="twl">荃灣綫</option>
+                    <option value="kul">觀塘綫</option>
+                    <option value="tml">屯馬綫</option>
+                </select>
+                <select id="stationSelect" style="flex:2;"></select>
+            </div>
+        </div>
+
+        <!-- 行車方向 -->
+        <div class="info-item">
+            <label>⬆️⬇️ 行車方向</label>
+            <select id="direction">
+                <option>上行綫</option>
+                <option>下行綫</option>
+            </select>
+        </div>
+
+        <!-- 執行路段 (起〜迄) 下拉 -->
+        <div class="info-item">
+            <label>🛤️ 執行路段 (Start〜End)</label>
+            <div class="info-row">
+                <select id="pilotStartSelect" style="min-width:100px;"></select>
+                <span>—</span>
+                <select id="pilotEndSelect" style="min-width:100px;"></select>
+                <!-- Train Rule 提示將動態顯示在這裡附近，我們在下方獨立一格顯示 -->
+            </div>
+        </div>
+
+        <!-- 計劃行車時隔 + Train Rule 提示 -->
+        <div class="info-item">
+            <label>⏱️ 計劃時隔 / 行車規則</label>
+            <div class="info-row">
+                <select id="headwaySelect" style="width:100px;">
+                    <option value="1">1分鐘</option>
+                    <option value="2" selected>2分鐘</option>
+                    <option value="3">3分鐘</option>
+                    <option value="4">4分鐘</option>
+                    <option value="5">5分鐘</option>
+                    <option value="custom">自訂</option>
+                </select>
+                <div id="customHeadwayContainer" style="display:none;" class="custom-headway">
+                    <input type="number" id="customHeadway" min="0.5" step="0.5" value="2"> 分鐘
+                </div>
+                <span id="trainRuleHint" class="rule-hint"></span>
+            </div>
+        </div>
+
+        <!-- 主管事務執行人員 OOIC -->
+        <div class="info-item">
+            <label>👤 主管事務執行人員 (OOIC)</label>
+            <div class="info-row">
+                <input type="text" id="ooicName" placeholder="姓名" value="">
+                <input type="text" id="ooicCall" placeholder="Call Sign" value="">
+                <input type="text" id="ooicPhone" placeholder="手提電話" value="">
+            </div>
+        </div>
+
+        <!-- 確認執行時間 -->
+        <div class="info-item">
+            <label>✅ 確認執行時間</label>
+            <div class="info-row">
+                <input type="text" id="confirmTime" readonly placeholder="--:--:--" value="">
+                <button class="time-chip" id="recordConfirmBtn">🕒 記錄現在</button>
             </div>
         </div>
     </div>
 
-    <div class="info-panel">
-        <div class="info-item"><label>手號員</label><input type="text" id="signalmanName"></div>
-        <div class="info-item">
-            <label>路線</label>
-            <select id="lineSelectLocation"><option value="twl">荃灣綫</option><option value="kul">觀塘綫</option><option value="tml">屯馬綫</option></select>
+    <!-- ===== 領行員 (Pilotman) 列表 ===== 加入「代號」欄位 -->
+    <div class="pilotman-section">
+        <div class="section-title">
+            <span>👥 領行員到站記錄 (姓名右方為代號)</span>
+            <button class="add-btn" id="addPilotmanBtn">＋ 新增領行員</button>
         </div>
-        <div class="info-item"><label>車站</label><select id="stationSelect"></select></div>
-        <div class="info-item"><label>方向</label><select id="directionSelect"><option>⬆️ 上行</option><option>⬇️ 下行</option></select></div>
-        <div class="info-item">
-            <label>到達時間</label>
-            <div style="display:flex; gap:5px;"><input type="text" id="arrivalTimeInput" readonly><button class="time-chip" id="recordArrivalTimeBtn">🕒</button></div>
+        <div class="pilotman-list" id="pilotmanList">
+            <!-- 動態產生行，JS會填入預設一行 -->
         </div>
-        <div class="info-item"><label>日期</label><input type="date" id="todayDate"></div>
     </div>
 
-    <div class="train-table-wrapper">
-        <table id="trainTable">
-            <thead>
-                <tr>
-                    <th>序</th><th>Train No.</th><th>車號</th><th>到站記錄</th><th>ReadBack</th><th>領航員代號</th><th>開出記錄</th><th>行車時隔</th><th>下一站</th>
-                </tr>
-            </thead>
-            <tbody id="tableBody"></tbody>
-        </table>
+    <!-- 底部按鈕列 -->
+    <div class="action-bar">
+        <div>
+            <button class="btn btn-outline" id="resetAllBtn">🔐 重置表格 (需密碼)</button>
+        </div>
+        <div>
+            <button class="btn btn-print" id="printBtn">🖨️ 列印 / PDF</button>
+        </div>
     </div>
 
-    <div class="no-print" style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
-        <button class="btn" id="addRowBtn" style="background:var(--secondary-blue); color:white;">➕ 新增紀錄</button>
-        <button class="btn" id="exportPdfBtn" style="background:var(--success-green); color:white;">🖨️ 匯出PDF</button>
-        <button class="btn" id="resetAllBtn" style="background:#e74c3c; color:white;">🔐 重置系統</button>
+    <!-- 備註說明 -->
+    <div style="margin-top: 15px; font-size:0.9rem; color:#1f4b77; background:#fff8e0; border-radius:40px; padding:10px 20px; border:1px solid #f5b01e;">
+        ⚠️ 點擊「記錄」按鈕自動填入當前時間。領行員代號可輸入暱稱或呼號。Train Rule 提示根據所選路段動態更新。
     </div>
 </div>
 
 <script>
 (function() {
+    // 密碼 (與參考一致)
     const PASSWORD = '1524222';
-    let withdrawActive = false;
+
+    // ---------- 車站數據 (與參考相同) ----------
     const stationData = {
         twl: ['中環','金鐘','尖沙咀','佐敦','油麻地','旺角','太子','深水埗','長沙灣','荔枝角','美孚','荔景','葵芳','葵興','大窩口','荃灣'],
         kul: ['黄埔','何文田','油麻地','旺角','太子','石硤尾','九龍塘','樂富','黄大仙','鑽石山','彩虹','九龍灣','牛頭角','觀塘','藍田','油塘','調景嶺'],
         tml: ['屯門','兆康','天水圍','朗屏','元朗','錦上路','荃灣西','美孚','南昌','柯士甸','尖東','紅磡','何文田','土瓜灣','宋皇臺','啟德','鑽石山','顯徑','大圍','車公廟','沙田圍','第一城','石門','大水坑','恆安','馬鞍山','烏溪沙']
     };
 
-    function nowTime() { return new Date().toLocaleTimeString('en-GB', { hour12: false }); }
+    // ---------- 守則區間定義 (完整自參考) ----------
+    const ruleZones = {
+        tsuenwan: [ { start: '尖沙咀', end: '金鐘', rule: 2 } ],
+        KwunTung: [ { start: '油麻地', end: '何文田', rule: 1 } ],
+        tuenma: [
+            { start: '尖東', end: '柯士甸', rule: 1 },
+            { start: '鑽石山', end: '啟德', rule: 1 },
+            { start: '啟德', end: '宋皇臺', rule: 1 },
+            { start: '宋皇臺', end: '土瓜灣', rule: 1 },
+            { start: '土瓜灣', end: '何文田', rule: 1 },
+            { start: '何文田', end: '紅磡', rule: 1 },
+            { start: '柯士甸', end: '南昌', rule: 2 },
+            { start: '南昌', end: '美孚', rule: 2 },
+            { start: '美孚', end: '荃灣西', rule: 2 },
+            { start: '荃灣西', end: '錦上路', rule: 3 },
+            { start: '顯徑', end: '鑽石山', rule: 3 }
+        ]
+    };
 
-    function createRow(seq) {
-        const tr = document.createElement('tr');
-        const config = [
-            { label: '次序', html: seq },
-            { label: 'Train No.', type: 'input', class: 'train-code-input' },
-            { label: '車號', type: 'input', class: 'train-number-input', inputType: 'number' },
-            { label: '到站時間', type: 'timeBtn', class: 'arrival-input' },
-            { label: '已複誦', type: 'checkbox', class: 'checkbox-tick' },
-            { label: '領航員', type: 'input', class: 'pilot-code-input' },
-            { label: '開出時間', type: 'timeBtn', class: 'departure-input' },
-            { label: '時隔', type: 'span', class: 'headway-badge' },
-            { label: '抵達下站', type: 'checkbox', class: 'next-station-check' }
-        ];
+    // 映射：我們的線路代號 -> ruleZones 的 key
+    const lineToRuleKey = {
+        twl: 'tsuenwan',
+        kul: 'KwunTung',
+        tml: 'tuenma'
+    };
 
-        config.forEach(c => {
-            const td = document.createElement('td');
-            td.setAttribute('data-label', c.label);
-            if (c.type === 'input') {
-                const el = document.createElement('input');
-                el.className = c.class;
-                el.type = c.inputType || 'text';
-                td.appendChild(el);
-            } else if (c.type === 'timeBtn') {
-                const wrap = document.createElement('div');
-                wrap.style.display = 'flex';
-                wrap.style.gap = '5px';
-                const el = document.createElement('input');
-                el.className = c.class + ' time-input';
-                el.readOnly = true;
-                const btn = document.createElement('button');
-                btn.className = 'btn-time';
-                btn.innerText = '🕒';
-                btn.onclick = () => { 
-                    if(el.value && !confirm('重新記錄時間？')) return;
-                    if(c.class === 'departure-input' && prompt('密碼驗證') !== PASSWORD) return;
-                    el.value = nowTime();
-                    refreshHeadway();
-                };
-                wrap.appendChild(el); wrap.appendChild(btn);
-                td.appendChild(wrap);
-            } else if (c.type === 'checkbox') {
-                const el = document.createElement('input');
-                el.type = 'checkbox';
-                el.className = c.class;
-                td.appendChild(el);
-            } else if (c.type === 'span') {
-                const el = document.createElement('span');
-                el.className = c.class;
-                el.innerText = '—';
-                td.appendChild(el);
+    // ---------- 輔助函數：判斷區間重疊 (複製自參考) ----------
+    function sectionsOverlap(lineStations, zoneStart, zoneEnd, runStart, runEnd) {
+        const idx = {};
+        lineStations.forEach((s, i) => idx[s] = i);
+        if (!(zoneStart in idx) || !(zoneEnd in idx) || !(runStart in idx) || !(runEnd in idx)) return false;
+        let zStart = idx[zoneStart], zEnd = idx[zoneEnd];
+        let rStart = idx[runStart], rEnd = idx[runEnd];
+        if (zStart > zEnd) [zStart, zEnd] = [zEnd, zStart];
+        if (rStart > rEnd) [rStart, rEnd] = [rEnd, rStart];
+        let overlapStart = Math.max(zStart, rStart);
+        let overlapEnd = Math.min(zEnd, rEnd);
+        return overlapStart < overlapEnd; // 至少共享一個完整區間
+    }
+
+    // 獲取所有重疊的守則級別 (返回數組)
+    function getOverlappingRules(lineKey, startStation, endStation) {
+        let zones = ruleZones[lineKey];
+        if (!zones) return [];
+        let lineStations;
+        if (lineKey === 'tsuenwan') lineStations = stationData.twl;
+        else if (lineKey === 'KwunTung') lineStations = stationData.kul;
+        else if (lineKey === 'tuenma') lineStations = stationData.tml;
+        else return [];
+        let overlapping = [];
+        for (let zone of zones) {
+            if (sectionsOverlap(lineStations, zone.start, zone.end, startStation, endStation)) {
+                overlapping.push(zone.rule);
+            }
+        }
+        return overlapping;
+    }
+
+    // 根據路線及路段決定適用的 Train Rule 級別 (返回 1/2/3，若無則返回 0)
+    function getApplicableTrainRule(lineKey, startStation, endStation) {
+        if (!startStation || !endStation) return 0;
+        let overlapping = getOverlappingRules(lineKey, startStation, endStation);
+        if (overlapping.length === 0) return 0;
+        return Math.max(...overlapping);
+    }
+
+    // ---------- 更新 Train Rule 提示 (根據當前選擇的線路和起訖站) ----------
+    function updateTrainRuleHint() {
+        const line = document.getElementById('lineSelect').value;          // twl / kul / tml
+        const ruleKey = lineToRuleKey[line];                               // 轉換為 ruleZones 的 key
+        const start = document.getElementById('pilotStartSelect').value;
+        const end = document.getElementById('pilotEndSelect').value;
+        const hintSpan = document.getElementById('trainRuleHint');
+        if (!start || !end || !ruleKey) {
+            hintSpan.textContent = '';
+            return;
+        }
+        // 確認所選站點是否在該線路站點列表中 (避免跨線錯誤)
+        const stations = stationData[line] || [];
+        if (!stations.includes(start) || !stations.includes(end)) {
+            hintSpan.textContent = '';
+            return;
+        }
+        const rules = getOverlappingRules(ruleKey, start, end);
+        if (rules.length === 0) {
+            hintSpan.textContent = '';
+        } else {
+            const unique = [...new Set(rules)].sort((a,b)=>a-b);
+            const ruleStr = unique.map(r => r + ' Train Rule').join(' 及 ');
+            hintSpan.textContent = '⚠️ 注意需要遵守 ' + ruleStr;
+        }
+    }
+
+    // ---------- 更新所有站點下拉 (本站、起點、終點) 根據所選線路 ----------
+    function updateAllStations() {
+        const line = document.getElementById('lineSelect').value;
+        const stations = stationData[line] || stationData.twl;
+        const stationSel = document.getElementById('stationSelect');
+        const pilotStart = document.getElementById('pilotStartSelect');
+        const pilotEnd = document.getElementById('pilotEndSelect');
+
+        // 保存當前選中值 (以便盡量保留)
+        const oldStation = stationSel.value;
+        const oldStart = pilotStart.value;
+        const oldEnd = pilotEnd.value;
+
+        // 清空並重新填充
+        stationSel.innerHTML = '';
+        pilotStart.innerHTML = '';
+        pilotEnd.innerHTML = '';
+
+        stations.forEach(s => {
+            stationSel.add(new Option(s, s));
+            pilotStart.add(new Option(s, s));
+            pilotEnd.add(new Option(s, s));
+        });
+
+        // 恢復之前的值，若無則設合理預設
+        if (stations.includes(oldStation)) stationSel.value = oldStation;
+        else stationSel.value = stations[0] || '';
+
+        if (stations.includes(oldStart)) pilotStart.value = oldStart;
+        else pilotStart.value = stations[0] || '';
+
+        if (stations.includes(oldEnd)) pilotEnd.value = oldEnd;
+        else pilotEnd.value = stations[stations.length-1] || '';
+
+        // 更新 train rule 提示
+        updateTrainRuleHint();
+    }
+
+    // ---------- 時間工具 ----------
+    function nowTime() {
+        return new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    // ---------- 儲存至 localStorage ----------
+    function saveToLocalStorage() {
+        const data = {
+            logDate: document.getElementById('logDate').value,
+            lineSelect: document.getElementById('lineSelect').value,
+            stationSelect: document.getElementById('stationSelect').value,
+            direction: document.getElementById('direction').value,
+            pilotStart: document.getElementById('pilotStartSelect').value,
+            pilotEnd: document.getElementById('pilotEndSelect').value,
+            headwaySelect: document.getElementById('headwaySelect').value,
+            customHeadway: document.getElementById('customHeadway').value,
+            ooicName: document.getElementById('ooicName').value,
+            ooicCall: document.getElementById('ooicCall').value,
+            ooicPhone: document.getElementById('ooicPhone').value,
+            confirmTime: document.getElementById('confirmTime').value,
+            pilotmen: []
+        };
+        document.querySelectorAll('#pilotmanList .pilotman-row').forEach(row => {
+            data.pilotmen.push({
+                station: row.querySelector('.pilot-station')?.value || '',
+                name: row.querySelector('.pilot-name')?.value || '',
+                code: row.querySelector('.pilot-code')?.value || '',      // 新增代號
+                phone: row.querySelector('.pilot-phone')?.value || '',
+                trainNum: row.querySelector('.pilot-train')?.value || '',
+                remark: row.querySelector('.pilot-remark')?.value || '',
+                arrivalTime: row.querySelector('.pilot-arrival')?.value || ''
+            });
+        });
+        localStorage.setItem('pilotmanControlLog_enhanced', JSON.stringify(data));
+    }
+
+    // ---------- 載入 localStorage ----------
+    function loadFromLocalStorage() {
+        const saved = localStorage.getItem('pilotmanControlLog_enhanced');
+        if (!saved) {
+            // 預設線路為 twl，更新站點後再新增一行空
+            updateAllStations();
+            addPilotmanRow('', '', '', '', '', '', '');
+            return;
+        }
+        try {
+            const data = JSON.parse(saved);
+            document.getElementById('logDate').value = data.logDate || '2026-03-14';
+            document.getElementById('lineSelect').value = data.lineSelect || 'twl';
+            // 先更新站點下拉，再設值
+            updateAllStations(); 
+            // 設定站點值 (需要在 updateAllStations 之後)
+            if (data.stationSelect) document.getElementById('stationSelect').value = data.stationSelect;
+            if (data.pilotStart) document.getElementById('pilotStartSelect').value = data.pilotStart;
+            if (data.pilotEnd) document.getElementById('pilotEndSelect').value = data.pilotEnd;
+
+            document.getElementById('direction').value = data.direction || '上行綫 (往屯門)';
+            document.getElementById('headwaySelect').value = data.headwaySelect || '2';
+            document.getElementById('customHeadway').value = data.customHeadway || '2';
+            document.getElementById('ooicName').value = data.ooicName || '';
+            document.getElementById('ooicCall').value = data.ooicCall || '';
+            document.getElementById('ooicPhone').value = data.ooicPhone || '';
+            document.getElementById('confirmTime').value = data.confirmTime || '';
+
+            // 清空並重建領行員列表
+            const list = document.getElementById('pilotmanList');
+            list.innerHTML = '';
+            if (data.pilotmen && data.pilotmen.length > 0) {
+                data.pilotmen.forEach(p => {
+                    addPilotmanRow(p.station, p.name, p.code, p.phone, p.trainNum, p.remark, p.arrivalTime);
+                });
             } else {
-                td.innerText = c.html;
+                addPilotmanRow('', '', '', '', '', '', '');
             }
-            tr.appendChild(td);
-        });
-        return tr;
+
+            updateTrainRuleHint();
+            updateCustomHeadwayVisibility();
+        } catch (e) {
+            console.warn('載入失敗', e);
+            updateAllStations();
+            addPilotmanRow('', '', '', '', '', '', '');
+        }
     }
 
-    function refreshHeadway() {
-        const rows = document.querySelectorAll('#tableBody tr');
-        rows.forEach((row, i) => {
-            const dep = row.querySelector('.departure-input').value;
-            const badge = row.querySelector('.headway-badge');
-            if (i === 0) badge.innerText = dep ? '首車' : '等待中';
-            else if (dep) {
-                const prevDep = rows[i-1].querySelector('.departure-input').value;
-                badge.innerText = prevDep ? '計算中...' : '前車未開';
+    // ---------- 新增一行領行員 (加入 code 參數) ----------
+    function addPilotmanRow(station = '', name = '', code = '', phone = '', trainNum = '', remark = '', arrivalTime = '') {
+        const container = document.getElementById('pilotmanList');
+        const row = document.createElement('div');
+        row.className = 'pilotman-row';
+
+        row.innerHTML = `
+            <input type="text" class="pilot-station" placeholder="車站" value="${station.replace(/"/g, '&quot;')}">
+            <input type="text" class="pilot-name" placeholder="姓名" value="${name.replace(/"/g, '&quot;')}">
+            <input type="text" class="pilot-code" placeholder="Call Sign" value="${code.replace(/"/g, '&quot;')}">
+            <input type="text" class="pilot-phone" placeholder="電話" value="${phone.replace(/"/g, '&quot;')}">
+            <input type="text" class="pilot-train" placeholder="列車編號" value="${trainNum.replace(/"/g, '&quot;')}">
+            <input type="text" class="pilot-remark" placeholder="備註" value="${remark.replace(/"/g, '&quot;')}">
+            <div class="time-field">
+                <input type="text" class="pilot-arrival" placeholder="到站時間" readonly value="${arrivalTime}">
+                <button class="record-arrival-btn" type="button">🕒記錄</button>
+            </div>
+            <button class="remove-pilotman" type="button">移除</button>
+        `;
+
+        // 記錄時間按鈕
+        row.querySelector('.record-arrival-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            row.querySelector('.pilot-arrival').value = nowTime();
+            saveToLocalStorage();
+        });
+
+        // 移除按鈕 (至少保留一行)
+        row.querySelector('.remove-pilotman').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (container.children.length > 1) {
+                row.remove();
+                saveToLocalStorage();
+            } else {
+                alert('至少需要保留一行領行員記錄');
             }
         });
+
+        // 所有輸入框變更時儲存
+        row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', saveToLocalStorage));
+        row.querySelector('.pilot-arrival').addEventListener('change', saveToLocalStorage);
+
+        container.appendChild(row);
+        saveToLocalStorage();
     }
 
-    // 初始化車站
-    const lineSel = document.getElementById('lineSelectLocation');
-    const stnSel = document.getElementById('stationSelect');
-    lineSel.onchange = () => {
-        stnSel.innerHTML = '';
-        stationData[lineSel.value].forEach(s => stnSel.add(new Option(s, s)));
-    };
+    // ---------- 自訂headway顯示切換 ----------
+    function updateCustomHeadwayVisibility() {
+        const select = document.getElementById('headwaySelect');
+        const customDiv = document.getElementById('customHeadwayContainer');
+        customDiv.style.display = select.value === 'custom' ? 'flex' : 'none';
+    }
 
-    document.getElementById('addRowBtn').onclick = () => {
-        document.getElementById('tableBody').appendChild(createRow(document.querySelectorAll('#tableBody tr').length + 1));
-    };
+    // ---------- 重置表格 (密碼保護) ----------
+    function resetAll() {
+        if (!verifyPassword()) {
+            alert('密碼錯誤，重置取消');
+            return;
+        }
+        if (confirm('確定要重置所有欄位嗎？')) {
+            localStorage.removeItem('pilotmanControlLog_enhanced');
+            location.reload();
+        }
+    }
 
-    document.getElementById('recordArrivalTimeBtn').onclick = () => document.getElementById('arrivalTimeInput').value = nowTime();
-    
-    document.getElementById('resetAllBtn').onclick = () => {
-        if(prompt('警告：所有數據將清空。請輸入密碼：') === PASSWORD) location.reload();
-    };
+    // 密碼驗證
+    function verifyPassword() {
+        return prompt('請輸入密碼以確認重置：') === PASSWORD;
+    }
 
-    document.getElementById('exportPdfBtn').onclick = () => window.print();
+    // ---------- 填入範例資料 ----------
+    function fillSampleData() {
+        document.getElementById('logDate').value = '2026-03-14';
+        document.getElementById('lineSelect').value = 'tml';  // 屯馬綫
+        updateAllStations(); // 更新下拉
+        // 設定典型值
+        document.getElementById('stationSelect').value = '尖東';
+        document.getElementById('pilotStartSelect').value = '尖東';
+        document.getElementById('pilotEndSelect').value = '柯士甸';
+        document.getElementById('direction').value = '下行綫 (往烏溪沙)';
+        document.getElementById('headwaySelect').value = '3';
+        document.getElementById('customHeadway').value = '2.5';
+        document.getElementById('ooicName').value = '張督察';
+        document.getElementById('ooicCall').value = '通道-7';
+        document.getElementById('ooicPhone').value = '9876 5432';
+        document.getElementById('confirmTime').value = nowTime();
 
-    // 初始化頁面
-    lineSel.onchange();
-    for(let i=0; i<10; i++) document.getElementById('addRowBtn').click();
-    document.getElementById('todayDate').valueAsDate = new Date();
+        // 清空並加入三筆範例 (含代號)
+        const list = document.getElementById('pilotmanList');
+        list.innerHTML = '';
+        addPilotmanRow('尖沙咀', '王小明', 'PM1', '9123 1111', 'T201', '頭端駕駛室', '14:32:10');
+        addPilotmanRow('柯士甸', '李志明', 'PM2', '9123 2222', 'T205', '尾端', '14:35:22');
+        addPilotmanRow('南昌', '陳永仁', 'PM3', '9123 3333', 'T209', '跟車', '');
 
+        updateTrainRuleHint();
+        updateCustomHeadwayVisibility();
+    }
+
+    // ---------- 清空所有欄位 (密碼保護) ----------
+    function clearAllFields() {
+        if (!verifyPassword()) {
+            alert('密碼錯誤，清空取消');
+            return;
+        }
+        document.getElementById('logDate').value = '2026-03-14';
+        document.getElementById('lineSelect').value = 'twl';
+        updateAllStations();  // 重置站點為荃灣綫
+        document.getElementById('direction').value = '上行綫 (往屯門)';
+        // 起訖站已經由 updateAllStations 設為第一個和最後一個
+        document.getElementById('headwaySelect').value = '2';
+        document.getElementById('customHeadway').value = '2';
+        document.getElementById('ooicName').value = '';
+        document.getElementById('ooicCall').value = '';
+        document.getElementById('ooicPhone').value = '';
+        document.getElementById('confirmTime').value = '';
+
+        const list = document.getElementById('pilotmanList');
+        list.innerHTML = '';
+        addPilotmanRow('', '', '', '', '', '', '');
+        updateCustomHeadwayVisibility();
+        updateTrainRuleHint();
+    }
+
+    // ---------- 初始化事件 ----------
+    window.addEventListener('load', function() {
+        // 初次載入儲存資料
+        loadFromLocalStorage();
+
+        // 線路變更時更新站點下拉
+        document.getElementById('lineSelect').addEventListener('change', function() {
+            updateAllStations();
+            saveToLocalStorage();
+        });
+
+        // 本站、起點、終點變更時更新train rule提示並儲存
+        document.getElementById('stationSelect').addEventListener('change', saveToLocalStorage);
+        document.getElementById('pilotStartSelect').addEventListener('change', function() {
+            updateTrainRuleHint();
+            saveToLocalStorage();
+        });
+        document.getElementById('pilotEndSelect').addEventListener('change', function() {
+            updateTrainRuleHint();
+            saveToLocalStorage();
+        });
+
+        // headway相關
+        document.getElementById('headwaySelect').addEventListener('change', function() {
+            updateCustomHeadwayVisibility();
+            saveToLocalStorage();
+        });
+        document.getElementById('customHeadway').addEventListener('input', saveToLocalStorage);
+
+        // 確認時間按鈕
+        document.getElementById('recordConfirmBtn').addEventListener('click', function() {
+            document.getElementById('confirmTime').value = nowTime();
+            saveToLocalStorage();
+        });
+
+        // 新增領行員
+        document.getElementById('addPilotmanBtn').addEventListener('click', function() {
+            addPilotmanRow('', '', '', '', '', '', '');
+        });
+
+        // 重置按鈕
+        document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+
+        // 列印
+        document.getElementById('printBtn').addEventListener('click', function() {
+            window.print();
+        });
+
+        // 範例按鈕
+        document.getElementById('fillSampleBtn').addEventListener('click', fillSampleData);
+        document.getElementById('clearSampleBtn').addEventListener('click', clearAllFields);
+
+        // 監聽基本輸入儲存
+        const basicInputs = ['logDate', 'direction', 'ooicName', 'ooicCall', 'ooicPhone', 'confirmTime'];
+        basicInputs.forEach(id => {
+            document.getElementById(id).addEventListener('input', saveToLocalStorage);
+            document.getElementById(id).addEventListener('change', saveToLocalStorage);
+        });
+        document.getElementById('direction').addEventListener('change', saveToLocalStorage);
+    });
 })();
 </script>
-
 </body>
 </html>
